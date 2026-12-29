@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tela de bloqueio da rifa</title>
+<style>
+  /* 1080 x 2340 = proporção 9:19,5 dos celulares atuais */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 2340px; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif; color: #fff; overflow: hidden; position: relative;
+    /* topo bem escuro e liso: relógio e notificações brancos ficam legíveis */
+    background:
+      radial-gradient(900px 700px at 50% 68%, rgba(242,184,75,.22), transparent 70%),
+      linear-gradient(180deg, #05080f 0%, #0a1222 38%, #0f1b33 70%, #0a1222 100%);
+  }
+
+  /* faixa do prêmio: logo abaixo da área de notificações */
+  .titulo { position: absolute; top: 880px; left: 0; right: 0; text-align: center; }
+  .titulo .tag {
+    display: inline-block; font-size: 30px; font-weight: 800; letter-spacing: .2em; color: #0a1222;
+    background: #f2b84b; padding: 8px 26px; border-radius: 999px;
+  }
+  .titulo h1 { font-size: 92px; font-weight: 900; line-height: 1; margin-top: 22px; letter-spacing: -.01em; }
+  .titulo p { font-size: 40px; margin-top: 16px; color: #ffd27a; font-weight: 600; }
+
+  .chamada {
+    position: absolute; top: 1168px; left: 0; right: 0; text-align: center;
+    font-size: 42px; font-weight: 700;
+  }
+  .chamada span { color: #f2b84b; }
+
+  /* QR: grande, preto no branco (contraste máximo), com margem branca generosa */
+  .qr {
+    position: absolute; top: 1250px; left: 50%; transform: translateX(-50%);
+    width: 660px; height: 660px; background: #fff; border-radius: 44px; padding: 54px;
+    box-shadow: 0 0 0 10px #f2b84b, 0 30px 80px rgba(0,0,0,.6);
+  }
+  .qr img { width: 100%; height: 100%; display: block; }
+
+  .rodape { position: absolute; top: 1958px; left: 0; right: 0; text-align: center; }
+  .rodape .link { font-size: 34px; font-weight: 700; color: #ffd27a; }
+  .rodape .info { font-size: 32px; margin-top: 12px; color: #c9d3e6; }
+</style>
+</head>
+<body>
+  <div class="titulo">
+    <span class="tag">AÇÃO SOLIDÁRIA</span>
+    <h1>RIFA BENEFICENTE</h1>
+    <p>Picanha PUL + 3 caixas de Amstel</p>
+  </div>
+
+  <div class="chamada">📷 Aponte a câmera e <span>participe!</span></div>
+
+  <div class="qr"><img src="qrcode-preto.svg" alt="QR Code da rifa"></div>
+
+  <div class="rodape">
+    <div class="link">rifabeneficente-gamma.vercel.app</div>
+    <div class="info">R$ 20 o número · Sorteio 30/12 pela Loteria Federal</div>
+  </div>
+</body>
+</html>
