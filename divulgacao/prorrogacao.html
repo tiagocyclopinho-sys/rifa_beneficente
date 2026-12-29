@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Prorrogação: imagens e vídeos (abrir com #nome-da-peca)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:#fff;overflow:hidden;background:#10251d}
+section{display:none;position:relative;overflow:hidden;background:linear-gradient(180deg,#10251d,#0b3d30)}
+section:target{display:block}
+.s,.v{width:1080px;height:1920px}.f{width:1080px;height:1080px}
+.abs{position:absolute;left:60px;right:60px;text-align:center}
+.tag{display:inline-block;background:#f2b84b;color:#10251d;font-weight:800;font-size:30px;letter-spacing:.16em;padding:10px 30px;border-radius:999px}
+h1{font-weight:900;font-size:104px;line-height:1.02;letter-spacing:-.01em}
+.g{color:#f2b84b}
+.p{font-size:42px;line-height:1.32;color:#e4efea}.p b{color:#fff}
+.foto{background:#000 url(foto-caixa-picanha.jpg) center/cover}
+.foto::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,22,17,.9),rgba(8,22,17,.72) 60%,rgba(8,22,17,.95))}
+/* calendário */
+.cal{position:relative;width:540px;margin:0 auto;background:#fff;color:#10251d;border-radius:40px;box-shadow:0 30px 70px rgba(0,0,0,.5);text-align:center;transform:rotate(-3deg);overflow:hidden}
+.cal .mes{background:#e23d2e;color:#fff;font-size:54px;font-weight:900;letter-spacing:.12em;padding:24px 0}
+.cal .dia{font-size:270px;font-weight:900;line-height:1;padding-top:10px}
+.cal .sem{font-size:36px;font-weight:700;color:#53635b;padding:6px 0 34px}
+.cal.velho{color:#7a8781}.cal.velho .mes{background:#8a9690}
+.cal.velho::after{content:"";position:absolute;left:8%;top:64%;width:84%;height:22px;background:#e23d2e;border-radius:11px;transform:rotate(-24deg)}
+/* preço */
+.de{display:inline-block;position:relative;font-size:84px;font-weight:800;color:#c3d0ca}
+.de i{position:absolute;left:-12px;top:52%;height:12px;width:calc(100% + 24px);background:#e23d2e;border-radius:6px;transform:rotate(-7deg);transform-origin:left}
+.por{font-weight:900;line-height:.9;color:#f2b84b;font-size:400px;letter-spacing:-.05em}
+.por small{font-size:.36em;vertical-align:top;position:relative;top:.28em;margin-right:.1em;letter-spacing:0}
+/* bilhetes */
+.bil{display:flex;justify-content:center;align-items:center;gap:24px}
+.b{position:relative;width:400px;height:300px;border-radius:28px;background:#fff;color:#10251d;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ -webkit-mask:radial-gradient(circle 30px at 0 50%,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 30px at 100% 50%,transparent 97%,#000) right/51% 100% no-repeat}
+.b small{font-size:34px;font-weight:700}.b b{font-size:92px;font-weight:900;line-height:1.1}
+.b.gr{background:#f2b84b}
+.mais{font-size:110px;font-weight:900;color:#f2b84b;line-height:1}
+/* passos */
+.passos{list-style:none;text-align:left}
+.passos li{display:flex;align-items:center;gap:30px;font-size:42px;line-height:1.22;margin-bottom:30px}
+.passos i{flex:none;width:82px;height:82px;border-radius:50%;background:#f2b84b;color:#10251d;font-style:normal;font-weight:900;font-size:46px;display:grid;place-items:center}
+.passos b{color:#f2b84b}
+.ajuda{background:#fff;color:#10251d;border-radius:32px;padding:30px 36px;font-size:38px;line-height:1.3;text-align:center}
+.ajuda b{font-weight:900}.ajuda .n{display:block;font-size:50px;font-weight:900;color:#0b5e47}
+.qrb{display:flex;align-items:center;gap:36px;background:rgba(0,0,0,.38);border-radius:36px;padding:28px 34px;text-align:left}
+.qr{flex:none;width:230px;height:230px;background:#fff;border-radius:24px;padding:18px;box-shadow:0 0 0 6px #f2b84b}.qr img{width:100%;height:100%;display:block}
+.qrb b{display:block;font-size:46px;line-height:1.08;font-weight:900}.qrb span{display:block;font-size:31px;color:#d6e6df;margin-top:10px}
+.link{font-weight:800;color:#ffd27a;font-size:33px;margin-top:10px}
+.prazo{display:inline-block;background:#e23d2e;border-radius:20px;padding:12px 34px;font-size:44px;font-weight:900}
+.f h1{font-size:88px}
+/* vídeo: cenas */
+.c{position:absolute;inset:0}
+@keyframes sobe{from{opacity:0;transform:translateY(70px)}to{opacity:1;transform:none}}
+@keyframes bate{0%{opacity:0;transform:scale(2.4)}70%{opacity:1;transform:scale(.94)}100%{opacity:1;transform:scale(1)}}
+@keyframes some{to{opacity:0}}@keyframes surge{from{opacity:0}to{opacity:1}}
+@keyframes risca{from{width:0}to{width:calc(100% + 24px)}}
+@keyframes arranca{to{transform:translate(620px,120px) rotate(32deg);opacity:0}}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+@keyframes lado{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:none}}
+@keyframes sai{from{transform:translateX(-210px)}to{transform:none}}
+.c{opacity:0;animation:surge .3s var(--i) forwards,some .3s var(--o) forwards}
+.c.fim{animation:surge .3s var(--i) forwards}
+.a{animation:sobe .55s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.z{animation:bate .5s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.l{animation:lado .5s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.bgz{position:absolute;inset:0;background:url(foto-caixa-picanha.jpg) center/cover;animation:zoom 5s linear var(--d) both}
+.esc{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,22,17,.88),rgba(8,22,17,.6) 55%,rgba(8,22,17,.92))}
+.pf{height:440px;border-radius:36px;background:#000;overflow:hidden;position:relative;border:5px solid #f2b84b}
+.pf img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+</style></head><body>
+
+<!-- ============ STORIES (imagem) ============ -->
+<section class="s" id="story-1-prorrogada">
+ <div class="abs" style="top:240px"><span class="tag">RIFA BENEFICENTE</span><h1 style="margin-top:34px">A rifa foi<br><span class="g">prorrogada</span></h1></div>
+ <div class="abs" style="top:660px"><div class="cal"><div class="mes">JANEIRO</div><div class="dia">30</div><div class="sem">sábado · Loteria Federal 🍀</div></div></div>
+ <div class="abs p" style="top:1210px">Mais tempo para participar,<br>e agora cada número custa <b class="g" style="color:#f2b84b">R$ 10</b></div>
+ <div class="abs" style="top:1370px"><div class="qrb"><div class="qr"><img src="qrcode-preto.svg"></div><div><b>Escolha seu número</b><span>Pix na hora</span><div class="link">rifabeneficente-gamma.vercel.app</div></div></div></div>
+</section>
+
+<section class="s foto" id="story-2-novo-valor">
+ <div class="abs" style="top:240px"><span class="tag">RIFA BENEFICENTE</span><h1 style="margin-top:34px">O número<br>ficou mais barato</h1></div>
+ <div class="abs" style="top:640px"><span class="de">R$ 20<i></i></span><div class="por" style="margin-top:20px"><small>R$</small>10</div></div>
+ <div class="abs p" style="top:1160px"><b>1 caixa de Picanha PUL Selection<br>+ 3 caixas de Amstel</b><br>Sorteio em 30/01 pela Loteria Federal</div>
+ <div class="abs" style="top:1390px"><div class="qrb"><div class="qr"><img src="qrcode-preto.svg"></div><div><b>Escolha seu número</b><span>Pix na hora</span><div class="link">rifabeneficente-gamma.vercel.app</div></div></div></div>
+</section>
+
+<section class="s" id="story-3-vale">
+ <div class="abs" style="top:230px"><span class="tag">JÁ PAGOU R$ 20?</span><h1 style="margin-top:30px;font-size:92px">Você ganhou<br><span class="g">número grátis</span></h1></div>
+ <div class="abs" style="top:560px"><div class="bil"><div class="b"><small>número</small><b>pago</b></div><div class="mais">+</div><div class="b gr"><small>número</small><b>grátis</b></div></div>
+ <p class="p" style="margin-top:26px;font-size:38px">Um grátis para <b>cada número</b> que você pagou a R$ 20</p></div>
+ <div class="abs" style="top:985px"><ol class="passos"><li><i>1</i><span>Entre no site e toque em <b>Meus números</b></span></li><li><i>2</i><span>Digite seu WhatsApp e busque</span></li><li><i>3</i><span>Toque em <b>Escolher número grátis</b></span></li></ol>
+ <div class="link" style="font-size:38px">rifabeneficente-gamma.vercel.app</div>
+ <div style="margin-top:22px"><span class="prazo">Escolha até 03/01</span></div></div>
+ <div class="abs" style="top:1525px"><div class="ajuda">Teve dificuldade? Fale com quem te vendeu:<span class="n">Tiago ou Luciano</span></div></div>
+</section>
+
+<!-- ============ FEED (imagem) ============ -->
+<section class="f" id="feed-1-prorrogada">
+ <div class="abs" style="top:64px"><span class="tag">RIFA BENEFICENTE</span><h1 style="margin-top:22px">A rifa foi <span class="g">prorrogada</span></h1></div>
+ <div class="abs" style="top:290px;display:flex;align-items:center;gap:20px;text-align:left"><div class="cal" style="width:450px;flex:none;margin:0 30px 0 0"><div class="mes" style="font-size:46px">JANEIRO</div><div class="dia" style="font-size:220px">30</div><div class="sem" style="font-size:30px">sábado · Loteria Federal</div></div>
+ <div><p class="p">E o número baixou para</p><div class="por" style="font-size:230px;margin-top:6px"><small>R$</small>10</div></div></div>
+ <div class="abs" style="bottom:50px"><div class="qrb" style="padding:22px 30px"><div class="qr" style="width:200px;height:200px"><img src="qrcode-preto.svg"></div><div><b style="font-size:38px;white-space:nowrap">Picanha PUL + 3 caixas de Amstel</b><span>Escolha seu número e pague no Pix</span><div class="link">rifabeneficente-gamma.vercel.app</div></div></div></div>
+</section>
+
+<section class="f" id="feed-2-novo-valor" style="background:#f2b84b;color:#10251d">
+ <div class="abs" style="top:56px;text-align:left"><h1 style="font-size:78px">O número da rifa<br>ficou mais barato</h1></div>
+ <div style="position:absolute;left:60px;top:268px"><span class="de" style="color:#5c4a1c;font-size:70px">R$ 20<i></i></span><div class="por" style="color:#0b5e47;font-size:330px"><small>R$</small>10</div></div>
+ <div style="position:absolute;right:60px;top:280px;width:390px"><div class="pf" style="height:185px;border-color:#10251d;border-radius:26px;margin-bottom:18px"><img src="premio-picanha.jpg" style="width:430px"></div><div class="pf" style="height:185px;border-color:#10251d;border-radius:26px"><img src="premio-amstel.webp" style="width:350px"></div></div>
+ <div style="position:absolute;left:0;right:0;bottom:0;height:370px;background:#10251d;color:#fff;display:flex;align-items:center;gap:44px;padding:0 60px"><div class="qr" style="width:260px;height:260px"><img src="qrcode-preto.svg"></div><div><div style="font-size:46px;font-weight:900;line-height:1.1">1 caixa de Picanha PUL<br>+ 3 caixas de Amstel</div><p class="p" style="font-size:33px;margin-top:14px">Sorteio em 30/01, Loteria Federal</p><div class="link">rifabeneficente-gamma.vercel.app</div></div></div>
+</section>
+
+<section class="f" id="feed-3-vale">
+ <div class="abs" style="top:50px"><h1 style="font-size:74px">Já pagou R$ 20?<br><span class="g">Ganhou número grátis</span></h1></div>
+ <div class="abs" style="top:240px"><div class="bil"><div class="b" style="height:180px;width:360px"><small style="font-size:30px">número</small><b style="font-size:72px">pago</b></div><div class="mais" style="font-size:90px">+</div><div class="b gr" style="height:180px;width:360px"><small style="font-size:30px">número</small><b style="font-size:72px">grátis</b></div></div></div>
+ <div class="abs" style="top:455px"><ol class="passos"><li style="font-size:37px;margin-bottom:16px"><i style="width:66px;height:66px;font-size:38px">1</i><span>Entre no site e toque em <b>Meus números</b></span></li><li style="font-size:37px;margin-bottom:16px"><i style="width:66px;height:66px;font-size:38px">2</i><span>Digite seu WhatsApp e busque</span></li><li style="font-size:37px;margin-bottom:16px"><i style="width:66px;height:66px;font-size:38px">3</i><span>Toque em <b>Escolher número grátis</b></span></li></ol>
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px"><div class="link" style="margin:0">rifabeneficente-gamma.vercel.app</div><span class="prazo" style="font-size:36px">Até 03/01</span></div></div>
+ <div class="abs" style="bottom:50px"><div class="ajuda" style="padding:24px">Teve dificuldade? Fale com quem te vendeu:<span class="n">Tiago ou Luciano</span></div></div>
+</section>
+
+<!-- ============ VÍDEOS (stories) ============ -->
+<section class="v" id="video-1-prorrogada" data-dur="14">
+ <div class="c" style="--i:0s;--o:3.7s">
+  <div class="abs a" style="top:270px;--d:0s"><span class="tag">RIFA BENEFICENTE</span></div>
+  <div class="abs a" style="top:370px;--d:.15s"><h1>A rifa foi<br><span class="g">prorrogada</span></h1></div>
+  <div class="abs" style="top:760px"><div class="cal"><div class="mes">JANEIRO</div><div class="dia">30</div><div class="sem">sábado · Loteria Federal 🍀</div></div></div>
+  <div class="abs" style="top:760px;transform-origin:20% 0;animation:arranca .6s ease-in 1.2s forwards"><div class="cal velho"><div class="mes">DEZEMBRO</div><div class="dia">30</div><div class="sem">quarta · Loteria Federal 🍀</div></div></div>
+  <div class="abs p a" style="top:1370px;--d:1.9s;font-size:50px">Novo sorteio: <b>30 de janeiro</b></div>
+ </div>
+ <div class="c" style="--i:3.7s;--o:7.3s"><div class="bgz" style="--d:3.7s"></div><div class="esc"></div>
+  <div class="abs a" style="top:400px;--d:3.8s"><h1>E o número<br>ficou mais barato</h1></div>
+  <div class="abs a" style="top:790px;--d:4.1s"><span class="de" style="font-size:120px">R$ 20<i style="animation:risca .35s ease-out 4.7s both"></i></span></div>
+  <div class="abs z" style="top:980px;--d:5.1s"><div class="por"><small>R$</small>10</div></div>
+ </div>
+ <div class="c" style="--i:7.3s;--o:10.4s">
+  <div class="abs a" style="top:290px;--d:7.4s"><h1>Você concorre a</h1></div>
+  <div class="abs l" style="top:460px;--d:7.6s"><div class="pf"><img src="premio-picanha.jpg" style="width:900px"></div><p class="p" style="margin-top:18px;font-size:46px"><b>1 caixa de Picanha PUL Selection</b></p></div>
+  <div class="abs l" style="top:1040px;--d:8s"><div class="pf"><img src="premio-amstel.webp" style="width:780px"></div><p class="p" style="margin-top:18px;font-size:46px"><b>+ 3 caixas de Amstel</b></p></div>
+ </div>
+ <div class="c fim" style="--i:10.4s">
+  <div class="abs a" style="top:330px;--d:10.5s"><h1>Escolha seu<br>número por <span class="g">R$ 10</span></h1></div>
+  <div class="abs a" style="top:640px;--d:10.7s"><div class="qr" style="width:480px;height:480px;margin:0 auto;border-radius:40px;padding:34px"><img src="qrcode-preto.svg"></div></div>
+  <div class="abs a" style="top:1180px;--d:10.9s"><div class="link" style="font-size:52px">rifabeneficente-gamma.vercel.app</div><p class="p" style="margin-top:24px;font-size:44px">Pix na hora<br>Sorteio em <b>30/01</b> pela Loteria Federal</p></div>
+ </div>
+</section>
+
+<section class="v" id="video-2-vale" data-dur="17">
+ <div class="c" style="--i:0s;--o:2.6s">
+  <div class="abs a" style="top:560px;--d:0s"><span class="tag">RIFA BENEFICENTE</span></div>
+  <div class="abs a" style="top:680px;--d:.15s"><h1 style="font-size:124px">Você já pagou<br><span class="g">R$ 20</span><br>na rifa?</h1></div>
+  <div class="abs p a" style="top:1160px;--d:.9s;font-size:50px">Este aviso é para você</div>
+ </div>
+ <div class="c" style="--i:2.6s;--o:6.4s">
+  <div class="abs a" style="top:420px;--d:2.7s"><h1>O preço baixou,<br>e você ganhou<br><span class="g">número grátis</span></h1></div>
+  <div class="abs" style="top:860px"><div class="bil"><div class="b a" style="--d:3.1s"><small>número</small><b>pago</b></div><div class="mais a" style="--d:3.7s">+</div><div class="b gr z" style="--d:4s"><small>número</small><b>grátis</b></div></div></div>
+  <div class="abs p a" style="top:1230px;--d:4.5s;font-size:50px">Um grátis para <b>cada número</b><br>que você pagou a R$ 20</div>
+ </div>
+ <div class="c" style="--i:6.4s;--o:12s">
+  <div class="abs a" style="top:360px;--d:6.5s"><h1>Como escolher</h1><div class="link" style="font-size:50px;margin-top:26px">rifabeneficente-gamma.vercel.app</div></div>
+  <div class="abs" style="top:680px"><ol class="passos"><li class="l" style="--d:6.9s;font-size:56px;margin-bottom:60px"><i style="width:110px;height:110px;font-size:60px">1</i><span>Entre no site e toque<br>em <b>Meus números</b></span></li><li class="l" style="--d:8.2s;font-size:56px;margin-bottom:60px"><i style="width:110px;height:110px;font-size:60px">2</i><span>Digite seu WhatsApp<br>e busque</span></li><li class="l" style="--d:9.4s;font-size:56px"><i style="width:110px;height:110px;font-size:60px">3</i><span>Toque em<br><b>Escolher número grátis</b></span></li></ol></div>
+ </div>
+ <div class="c fim" style="--i:12s">
+  <div class="abs a" style="top:400px;--d:12.1s"><h1>Escolha até</h1></div>
+  <div class="abs z" style="top:530px;--d:12.4s"><div class="por" style="font-size:300px">03/01</div></div>
+  <div class="abs p a" style="top:850px;--d:12.9s;font-size:46px">Depois disso, o sistema<br>escolhe os números para você</div>
+  <div class="abs a" style="top:1060px;--d:13.4s"><div class="ajuda" style="font-size:48px;padding:44px">Teve dificuldade?<br>Fale com quem te vendeu:<span class="n" style="font-size:78px;margin-top:10px">Tiago ou Luciano</span></div></div>
+  <div class="abs a" style="top:1450px;--d:13.8s"><div class="link" style="font-size:46px">rifabeneficente-gamma.vercel.app</div></div>
+ </div>
+</section>
+</body></html>

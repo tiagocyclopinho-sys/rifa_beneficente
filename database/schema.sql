@@ -24,7 +24,7 @@ create table if not exists rifa_config (
   valor_cota         numeric(10,2) not null default 20.00,
   total_numeros      int     not null default 500 check (total_numeros between 10 and 1000),
   percentual_minimo  int     not null default 80  check (percentual_minimo between 1 and 100),
-  minutos_reserva    int     not null default 30  check (minutos_reserva between 5 and 1440),
+  minutos_reserva    int     not null default 480 check (minutos_reserva between 5 and 1440),
   max_por_pedido     int     not null default 50,
   pix_chave          text    not null default '',
   pix_nome           text    not null default '',
@@ -453,6 +453,26 @@ grant execute on function rifa_cancelar(uuid, text)            to authenticated;
 grant execute on function rifa_venda_manual(text, text, int[], text) to authenticated;
 grant execute on function rifa_sortear(text, text[])           to authenticated;
 grant execute on function rifa_is_admin()                      to authenticated;
+
+-- -----------------------------------------------------------------
+-- SAQUES (divisão do arrecadado em partes iguais) — ver migration_01
+-- -----------------------------------------------------------------
+
+alter table rifa_config add column if not exists socios text[] not null default array['Luciano','Tiago'];
+
+create table if not exists rifa_saques (
+  id          uuid primary key default gen_random_uuid(),
+  data        date not null default current_date,
+  pessoa      text not null,
+  valor       numeric(10,2) not null check (valor > 0),
+  observacao  text,
+  criado_em   timestamptz not null default now(),
+  criado_por  text
+);
+alter table rifa_saques enable row level security;
+drop policy if exists admin_all on rifa_saques;
+create policy admin_all on rifa_saques for all to authenticated
+  using (rifa_is_admin()) with check (rifa_is_admin());
 
 -- -----------------------------------------------------------------
 -- DEPOIS DE RODAR: cadastre seu e-mail de administrador

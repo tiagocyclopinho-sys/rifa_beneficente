@@ -158,6 +158,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary-sof
 }
 .result .big { font-size: 3rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
 
+.vale { background: #fff8ea; border: 2px solid var(--accent); }
+.vale h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.vale p { margin: 0 0 10px; }
+
 details summary { cursor: pointer; font-weight: 600; }
 details ol, details ul { padding-left: 20px; }
 

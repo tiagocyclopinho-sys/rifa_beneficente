@@ -12,6 +12,10 @@
   let botoes = [];
   let pedido = null;      // pedido em pagamento (retorno de rifa_reservar)
   let timerH = null;
+  let vale = null;        // retorno de rifa_vale_consultar: escolhendo números grátis
+
+  const encerrado = () => !!cfg.resultado || (!cfg.vendas_abertas && !vale);
+  const limite = () => vale ? vale.restantes : cfg.max_por_pedido;
 
   // ---------------------------------------------------------------
   // Carregar mapa
@@ -76,10 +80,10 @@
       $('progresso').classList.remove('lift');
     }
 
-    const encerrado = !cfg.vendas_abertas || r;
-    $('avisoEncerrado').classList.toggle('hidden', !encerrado);
+    const fechado = !cfg.vendas_abertas || r;
+    $('avisoEncerrado').classList.toggle('hidden', !fechado);
     $('avisoEncerrado').textContent = r ? 'Sorteio realizado. Obrigado a todos que participaram!' : 'As vendas estão pausadas no momento.';
-    document.body.classList.toggle('encerrado', !!encerrado);
+    document.body.classList.toggle('encerrado', !!fechado);
 
     montarRegulamento(meta);
   }
@@ -97,13 +101,14 @@
       : `Se o valor passar de ${t}, subtrai-se ${t} até ficar dentro da faixa (000 vale 1000).`;
     $('regulamento').innerHTML = [
       `Serão ${t} números, de ${U.pad(1, t)} a ${U.pad(t, t)}, a ${U.brl(cfg.valor_cota)} cada. Cada pessoa pode comprar quantos quiser.`,
+      cfg.vale_prazo && `<b>Números extras:</b> quem pagou R$ 20 por número, antes da redução do preço, ganha um número grátis para cada número pago. A escolha vai até <b>${U.prazo(cfg.vale_prazo)}</b> (horário de Brasília). Depois disso, o sistema define ao acaso os números de quem não escolheu.`,
       `Ao escolher, os números ficam <b>reservados por ${duracao(cfg.minutos_reserva)}</b> para pagamento via Pix. Sem pagamento, voltam a ficar livres.`,
       `O número só passa a valer depois que o pagamento for conferido (aparece como <b>vendido</b>).`,
       `O sorteio só acontece após a venda de pelo menos <b>${meta} números (${cfg.percentual_minimo}%)</b>${cfg.data_sorteio ? `, na extração da Loteria Federal prevista para ${U.data(cfg.data_sorteio, false)} ou na primeira extração após atingir a meta` : ''}.`,
       `<b>Como o ganhador é definido:</b> usam-se os 3 últimos dígitos do 1º prêmio da Loteria Federal. ${regra500}`,
       `Se esse número não tiver sido vendido, repete-se a regra com o 2º, 3º, 4º e 5º prêmios. Se nenhum deles tiver sido vendido, ganha o próximo número vendido acima do obtido no 1º prêmio.`,
       `O resultado oficial pode ser conferido por qualquer pessoa em loterias.caixa.gov.br.`
-    ].map(li => `<li>${li}</li>`).join('');
+    ].filter(Boolean).map(li => `<li>${li}</li>`).join('');
   }
 
   // ---------------------------------------------------------------
@@ -126,13 +131,13 @@
   }
 
   function pintarGrade() {
-    const encerrado = !cfg.vendas_abertas || cfg.resultado;
+    const fechado = encerrado();
     botoes.forEach(b => {
       const n = +b.dataset.n;
       const pago = pagos.has(n), res = reservados.has(n);
       b.className = 'num' + (pago ? ' pago' : res ? ' reservado' : sel.has(n) ? ' sel' : '');
       if (cfg.resultado && cfg.resultado.numero === n) b.classList.add('ganhador');
-      b.disabled = pago || res || !!encerrado;
+      b.disabled = pago || res || fechado;
       b.hidden = filtro === 'livres' && (pago || res);
       b.title = pago ? 'Vendido' : res ? 'Reservado (aguardando pagamento)' : 'Livre';
     });
@@ -143,9 +148,10 @@
     if (!b || b.disabled) return;
     const n = +b.dataset.n;
     sel.has(n) ? sel.delete(n) : sel.add(n);
-    if (sel.size > cfg.max_por_pedido) {
+    if (sel.size > limite()) {
       sel.delete(n);
-      U.toast(`Máximo de ${cfg.max_por_pedido} números por pedido. Finalize este e faça outro.`);
+      U.toast(vale ? `Você tem ${vale.restantes} número(s) grátis para escolher. Desmarque um para trocar.`
+        : `Máximo de ${cfg.max_por_pedido} números por pedido. Finalize este e faça outro.`);
     }
     pintarGrade();
     pintarCarrinho();
@@ -167,12 +173,12 @@
   });
 
   $('btnSurpresa').addEventListener('click', () => {
-    if (!cfg.vendas_abertas || cfg.resultado) return;
-    const qtd = parseInt(prompt('Quantos números aleatórios você quer?', '1'), 10);
+    if (encerrado()) return;
+    const qtd = parseInt(prompt('Quantos números aleatórios você quer?', vale ? String(vale.restantes - sel.size) : '1'), 10);
     if (!qtd || qtd < 1) return;
     const livres = [];
     for (let n = 1; n <= cfg.total_numeros; n++) if (!pagos.has(n) && !reservados.has(n) && !sel.has(n)) livres.push(n);
-    const max = Math.min(qtd, livres.length, cfg.max_por_pedido - sel.size);
+    const max = Math.min(qtd, livres.length, limite() - sel.size);
     for (let i = 0; i < max; i++) {
       const j = i + Math.floor(Math.random() * (livres.length - i));
       [livres[i], livres[j]] = [livres[j], livres[i]];
@@ -195,13 +201,15 @@
     $('cartbar').classList.toggle('show', q > 0);
     document.body.classList.toggle('has-cart', q > 0);
     $('cartQtd').textContent = q;
-    $('cartTotal').textContent = U.brl(q * (cfg?.valor_cota || 0));
+    $('cartTotal').textContent = vale ? `grátis (de ${vale.restantes})` : U.brl(q * (cfg?.valor_cota || 0));
+    $('btnContinuar').textContent = vale ? 'Confirmar' : 'Continuar';
     $('cartNums').textContent = listaSel().map(n => U.pad(n, cfg.total_numeros)).join(', ');
   }
 
   $('btnLimpar').addEventListener('click', () => { sel.clear(); pintarGrade(); pintarCarrinho(); });
 
   $('btnContinuar').addEventListener('click', () => {
+    if (vale) return confirmarVale();
     const nums = listaSel();
     $('resumoNums').textContent = nums.map(n => U.pad(n, cfg.total_numeros)).join(', ');
     $('resumoValor').textContent = U.brl(nums.length * cfg.valor_cota);
@@ -311,6 +319,69 @@
   }
 
   // ---------------------------------------------------------------
+  // Vale: números grátis para quem pagou R$ 20
+  // ---------------------------------------------------------------
+  async function entrarVale(codigo) {
+    const { data, error } = await sb.rpc('rifa_vale_consultar', { p_codigo: codigo });
+    if (error) { U.toast(U.erro(error), 5000); return; }
+    vale = data;
+    sel.clear();
+    pintarVale();
+    $('valeBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function sairVale() {
+    vale = null;
+    sel.clear();
+    $('valeBox').classList.add('hidden');
+    history.replaceState(null, '', location.pathname);
+    if (cfg) { pintarGrade(); pintarCarrinho(); }
+  }
+
+  function pintarVale() {
+    const total = cfg?.total_numeros || 500;
+    const lista = a => a.map(n => U.pad(n, total)).join(', ');
+    const escolhidos = vale.escolhidos.length ? `<p>Seus números grátis: <b>${lista(vale.escolhidos)}</b></p>` : '';
+    const podeEscolher = vale.aberto && vale.restantes > 0;
+    $('valeBox').innerHTML = podeEscolher ? `
+      <h2>🎁 ${U.esc(vale.nome)}, você tem ${vale.restantes} número(s) grátis para escolher</h2>
+      <p>O preço caiu e você já tinha pago R$ 20. Toque em ${vale.restantes} número(s) livre(s) abaixo e depois em <b>Confirmar</b>. Não precisa pagar nada.</p>
+      ${escolhidos}
+      <p class="small">Escolha até ${U.prazo(vale.prazo)}. Depois disso, o sistema define ao acaso. Pedido ${U.esc(vale.codigo)}, números já pagos: ${lista(vale.numeros)}.</p>
+      <button class="btn ghost sm" type="button" id="btnSairVale">Sair e comprar números</button>` : `
+      <h2>🎁 ${U.esc(vale.nome)}, seus números estão garantidos</h2>
+      ${escolhidos}
+      <p>Números já pagos: <b>${lista(vale.numeros)}</b>. Boa sorte! 🍀</p>
+      <button class="btn ghost sm" type="button" id="btnSairVale">Fechar</button>`;
+    $('valeBox').classList.remove('hidden');
+    $('btnSairVale').addEventListener('click', sairVale);
+    if (!podeEscolher) vale = null;   // a grade volta ao modo compra
+    if (cfg) { pintarGrade(); pintarCarrinho(); }
+  }
+
+  async function confirmarVale() {
+    const nums = listaSel();
+    const texto = nums.map(n => U.pad(n, cfg.total_numeros)).join(', ');
+    if (!confirm(`Confirmar ${nums.length} número(s) grátis: ${texto}?\n\nDepois de confirmar não dá para trocar.`)) return;
+    const codigo = vale.codigo;
+    $('btnContinuar').disabled = true;
+    const { error } = await sb.rpc('rifa_vale_escolher', { p_codigo: codigo, p_numeros: nums });
+    $('btnContinuar').disabled = false;
+    if (error) { U.toast(U.erro(error), 5000); return carregar(); }
+    sel.clear();
+    await carregar();
+    U.toast('Números confirmados! 🍀');
+    entrarVale(codigo);
+  }
+
+  $('meusRes').addEventListener('click', e => {
+    const b = e.target.closest('[data-vale]');
+    if (!b) return;
+    fechar($('mMeus'));
+    entrarVale(b.dataset.vale);
+  });
+
+  // ---------------------------------------------------------------
   // Meus números
   // ---------------------------------------------------------------
   $('btnMeus').addEventListener('click', () => {
@@ -333,7 +404,8 @@
           <b>${U.esc(p.codigo)}</b><span class="badge ${p.status}">${rotulo[p.status] || p.status}</span>
         </div>
         <div style="margin:6px 0;font-variant-numeric:tabular-nums">${p.numeros.map(n => U.pad(n, total)).join(', ')}</div>
-        <div class="small">${U.brl(p.valor)} · ${U.data(p.criado_em)}</div>
+        <div class="small">${p.origem === 'vale' ? '🎁 Número grátis' : U.brl(p.valor)} · ${U.data(p.criado_em)}</div>
+        ${p.vales_restantes > 0 ? `<button class="btn sm" type="button" style="margin-top:8px" data-vale="${U.esc(p.codigo)}">🎁 Escolher ${p.vales_restantes} número(s) grátis</button>` : ''}
       </div>`).join('');
   });
 
@@ -359,7 +431,11 @@
   // ---------------------------------------------------------------
   // Início
   // ---------------------------------------------------------------
-  carregar().then(lembrarPedidoAberto);
+  carregar().then(() => {
+    lembrarPedidoAberto();
+    const codigo = new URLSearchParams(location.search).get('vale');
+    if (codigo) entrarVale(codigo);
+  });
   setInterval(() => { if (!document.hidden) carregar(); }, RIFA_CONFIG.intervaloAtualizacao);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) carregar(); });
 })();

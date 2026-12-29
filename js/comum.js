@@ -32,6 +32,11 @@ window.U = {
     const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
     return comHora ? d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : d.toLocaleDateString('pt-BR');
   },
+  // Prazo dos vales, sempre no horário de Brasília: "03/01 às 23:59"
+  prazo(iso) {
+    const f = o => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', ...o });
+    return `${f({ day: '2-digit', month: '2-digit' })} às ${f({ hour: '2-digit', minute: '2-digit' })}`;
+  },
   // "1, 5, 10-15" -> [1,5,10,11,12,13,14,15]
   faixa(txt) {
     const out = new Set();

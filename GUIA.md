@@ -49,9 +49,28 @@ e na mensagem do WhatsApp. Para confirmar sozinho no futuro, dá para trocar por
 - Número não vendido → tenta 2º, 3º, 4º e 5º prêmios.
 - Nenhum vendido → o próximo número vendido acima do obtido no 1º prêmio.
 
+## Vales e prorrogação (dez/2026)
+
+A cota caiu de R$ 20 para R$ 10 e o sorteio foi para **30/01/2027**. Cada número pago a R$ 20 dá
+**1 vale**: um número extra grátis, escolhido até **03/01 às 23:59**.
+
+**Ativar (uma vez, nesta ordem):**
+1. Supabase da conta pessoal → *SQL Editor* → colar e rodar `database/migration_02_vales.sql`.
+   No resultado, `vales_concedidos` deve ser igual a `numeros_pagos`.
+2. Publicar a pasta na Vercel da conta pessoal, do mesmo jeito de sempre.
+3. No painel, aba **Pedidos** → filtro **🎁 Com vale a escolher** → **Enviar vale** em cada um.
+
+**No dia a dia:**
+- **Comprou em dinheiro ou não usa o site?** Botão **Escolher por ele(a)**.
+- **Escolheu errado?** Cancele só o pedido marcado "🎁 vale" antes do prazo: o vale volta para a pessoa.
+- **Depois do prazo**, o sistema define os números que faltam na primeira visita ao site.
+- O site guarda números livres para todos os vales; se a venda travar, é por isso.
+- O sorteio só libera com 80% e nenhum vale pendente.
+- **Mudou a data do sorteio?** Painel → Configurações. Ajuste também a descrição.
+
 ## Colocar no ar (uma vez)
 
-1. **Supabase**: criar um projeto novo → *SQL Editor* → colar e rodar `database/schema.sql`.
+1. **Supabase**: criar um projeto novo → *SQL Editor* → colar e rodar `database/schema.sql` (e depois as migrações, em ordem).
 2. No SQL Editor: `insert into rifa_admins (email) values ('seu-email@...');`
 3. *Authentication → Users → Add user*: mesmo e-mail + senha (marque "Auto confirm").
 4. *Authentication → Sign In / Providers*: desligar **"Allow new users to sign up"**.

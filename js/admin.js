@@ -72,6 +72,18 @@
   const fmtNums = arr => arr.map(pad).join(', ');
   const porId = id => pedidos.find(p => p.id === id);
 
+  // Vales: números grátis de quem pagou R$ 20. O número escolhido vira um pedido de R$ 0 ligado ao original.
+  function valeResta(p) {
+    if (p.status !== 'pago' || !p.vales) return 0;
+    const usados = pedidos.filter(f => f.pedido_origem === p.id && f.status === 'pago').reduce((s, f) => s + f.numeros.length, 0);
+    return Math.max(0, p.vales - usados);
+  }
+  const linkVale = p => `${location.origin}/?vale=${p.codigo}`;
+  const msgVale = p => {
+    const n = valeResta(p);
+    return `Olá, ${p.nome.split(' ')[0]}! A rifa "${cfg.titulo}" foi prorrogada${cfg.data_sorteio ? ` para ${U.data(cfg.data_sorteio, false)}` : ''} e o número agora custa ${U.brl(cfg.valor_cota)}.\n\nComo você já tinha pago R$ 20, ganhou ${n} número(s) grátis 🎁\nEscolha aqui até ${U.prazo(cfg.vale_prazo)}:\n${linkVale(p)}\n\nSe não escolher até lá, o sistema define para você. Seus números atuais continuam valendo: ${fmtNums(p.numeros)}. Boa sorte! 🍀`;
+  };
+
   function totais() {
     const t = { pagos: 0, reservados: 0, livres: 0 };
     numeros.forEach(n => { t[n.status === 'pago' ? 'pagos' : n.status === 'reservado' ? 'reservados' : 'livres']++; });
@@ -86,7 +98,10 @@
     t.pendValor = soma(['pendente']);
     t.compradores = new Set(pedidos.filter(p => p.status === 'pago').map(p => p.whatsapp)).size;
     t.meta = Math.ceil(cfg.total_numeros * cfg.percentual_minimo / 100);
-    t.potencial = cfg.total_numeros * cfg.valor_cota;
+    t.vales = pedidos.reduce((s, p) => s + valeResta(p), 0);
+    t.valesConcedidos = pedidos.filter(p => p.status === 'pago').reduce((s, p) => s + (p.vales || 0), 0);
+    t.aVenda = Math.max(0, t.livres - t.vales);
+    t.potencial = t.arrecadado + t.conferirValor + t.pendValor + t.aVenda * cfg.valor_cota;
     return t;
   }
 
@@ -101,7 +116,8 @@
       ['Arrecadado (confirmado)', U.brl(t.arrecadado), `Pix ${U.brl(t.arrecPix)} · outros ${U.brl(t.arrecOutros)}`],
       ['Aguardando conferência', t.conferirQtd, U.brl(t.conferirValor) + ' a conferir no extrato'],
       ['Aguardando pagamento', t.pendQtd, U.brl(t.pendValor) + ' reservados'],
-      ['Números livres', t.livres, `${t.reservados} reservado(s)`],
+      ['Números à venda', t.aVenda, `${t.livres} livres · ${t.reservados} reservado(s)`],
+      ...(cfg.vale_prazo ? [['Vales a escolher', `${t.vales} <small>/ ${t.valesConcedidos}</small>`, `até ${U.prazo(cfg.vale_prazo)}`]] : []),
       ['Potencial total', U.brl(t.potencial), `Faltam ${U.brl(t.potencial - t.arrecadado)}`]
     ].map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
 
@@ -140,15 +156,17 @@
       ? `Olá, ${p.nome.split(' ')[0]}! Seu pagamento da rifa "${cfg.titulo}" foi confirmado ✅\nPedido ${p.codigo}\nSeus números: ${fmtNums(p.numeros)}\nBoa sorte! 🍀`
       : `Olá, ${p.nome.split(' ')[0]}! Sobre seu pedido ${p.codigo} da rifa "${cfg.titulo}" (números ${fmtNums(p.numeros)}, ${U.brl(p.valor)}):`;
     return `<tr>
-      <td><b>${U.esc(p.codigo)}</b><div class="small">${U.data(p.criado_em)}${p.origem === 'manual' ? ' · manual' : ''}</div></td>
+      <td><b>${U.esc(p.codigo)}</b><div class="small">${U.data(p.criado_em)}${p.origem === 'manual' ? ' · manual' : p.origem === 'vale' ? ' · 🎁 vale' : ''}</div></td>
       <td>${U.esc(p.nome)}<div class="small">${U.esc(U.fone(p.whatsapp))}</div></td>
-      <td><div class="nums">${fmtNums(p.numeros)}</div><div class="small">${p.numeros.length} nº</div></td>
+      <td><div class="nums">${fmtNums(p.numeros)}</div><div class="small">${p.numeros.length} nº${p.vales && p.status === 'pago' ? ` · 🎁 ${valeResta(p) ? `<b>${valeResta(p)} vale(s) a escolher</b>` : 'vales usados'}` : ''}</div></td>
       <td>${U.brl(p.valor)}<div class="small">${U.esc(p.forma_pagamento)}</div></td>
       <td><span class="badge ${p.status}">${ROTULO[p.status]}</span>${p.observacao ? `<div class="small">${U.esc(p.observacao)}</div>` : ''}</td>
       <td><div class="row-actions">
         ${podeConfirmar ? `<button class="btn sm" data-acao="confirmar" data-id="${p.id}">✔ Confirmar</button>` : ''}
         <a class="btn sm ghost" href="${U.wa(p.whatsapp, msgWa)}" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>
-        ${p.status !== 'cancelado' ? `<button class="btn sm ghost" data-acao="editar" data-id="${p.id}">✏️ Editar</button>` : ''}
+        ${valeResta(p) && !sorteado ? `<a class="btn sm" href="${U.wa(p.whatsapp, msgVale(p))}" target="_blank" rel="noopener" style="text-decoration:none">🎁 Enviar vale</a>
+        <a class="btn sm ghost" href="${linkVale(p)}" target="_blank" rel="noopener" style="text-decoration:none">Escolher por ele(a)</a>` : ''}
+        ${p.status !== 'cancelado' && p.origem !== 'vale' ? `<button class="btn sm ghost" data-acao="editar" data-id="${p.id}">✏️ Editar</button>` : ''}
         ${podeCancelar ? `<button class="btn sm ghost" data-acao="cancelar" data-id="${p.id}" style="color:var(--danger);border-color:var(--danger)">Cancelar</button>` : ''}
       </div></td>
     </tr>`;
@@ -160,7 +178,7 @@
     const q = $('pBusca').value.trim().toLowerCase();
     const qNum = /^\d+$/.test(q) ? +q : null;
     return pedidos
-      .filter(p => !lista || lista.includes(p.status))
+      .filter(p => st === 'vale' ? valeResta(p) > 0 : !lista || lista.includes(p.status))
       .filter(p => !q ||
         p.nome.toLowerCase().includes(q) ||
         p.codigo.toLowerCase().includes(q) ||
@@ -197,7 +215,8 @@
     }
 
     if (b.dataset.acao === 'cancelar') {
-      const aviso = p.status === 'pago' ? '\n\n⚠ Este pedido está PAGO. Cancelar devolve os números para venda; lembre de devolver o dinheiro.' : '';
+      const aviso = p.origem === 'vale' ? '\n\nEste é um número grátis (vale). Cancelar devolve o vale para o comprador escolher outro; depois do prazo, o sistema define na hora.'
+        : p.status === 'pago' ? '\n\n⚠ Este pedido está PAGO. Cancelar devolve os números para venda; lembre de devolver o dinheiro.' : '';
       const motivo = prompt(`Cancelar o pedido ${p.codigo} de ${p.nome}?${aviso}\n\nMotivo (opcional):`, '');
       if (motivo === null) return;
       b.disabled = true;
@@ -376,7 +395,7 @@
     const t = totais();
     const el = $('sConteudo');
     // não redesenha (e apaga o que está sendo digitado) se nada relevante mudou
-    const estado = [cfg.sorteado_em, t.pagos, t.reservados].join('|');
+    const estado = [cfg.sorteado_em, t.pagos, t.reservados, t.vales].join('|');
     if (estado === estadoSorteio) return;
     estadoSorteio = estado;
 
@@ -412,6 +431,7 @@
       <div class="card">
         <h3 style="margin-top:0">🍀 Apurar ganhador pela Loteria Federal</h3>
         ${t.reservados ? `<div class="alert warn">Há ${t.reservados} número(s) reservados/em conferência. Confirme ou cancele esses pedidos antes de apurar.</div>` : ''}
+        ${t.vales ? `<div class="alert warn">Há ${t.vales} vale(s) sem número escolhido. Escolha pelos compradores ou aguarde o prazo (${U.prazo(cfg.vale_prazo)}).</div>` : ''}
         <p class="small">Após a extração, copie do site da Caixa (loterias.caixa.gov.br → Federal) o número do concurso e os 5 prêmios.
           Pela regra: últimos 3 dígitos; acima de ${cfg.total_numeros} subtrai ${cfg.total_numeros}; 000 = ${pad(U.federalParaNumero('000', cfg.total_numeros))}.</p>
         <form id="fSorteio">
@@ -421,7 +441,7 @@
           </div>
           <div id="sPrevia" class="alert ok hidden"></div>
           <div id="sErr" class="alert err hidden"></div>
-          <button class="btn" type="submit" ${t.reservados ? 'disabled' : ''}>Registrar resultado oficial</button>
+          <button class="btn" type="submit" ${t.reservados || t.vales ? 'disabled' : ''}>Registrar resultado oficial</button>
         </form>
       </div>`;
 

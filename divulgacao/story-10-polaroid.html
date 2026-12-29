@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Story polaroid</title>
+<link rel="stylesheet" href="stories.css">
+<style>
+  body { background: #e9e2d3; color: #10251d; }
+  .fundo { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(11,94,71,.05) 0 30px, transparent 30px 60px); }
+  .topo { position: absolute; top: 220px; left: 0; right: 0; text-align: center; }
+  .topo .tag { background: #0b5e47; color: #fff; }
+  h1 { font-size: 80px; line-height: 1.02; font-weight: 900; margin-top: 24px; }
+  h1 em { font-style: normal; color: #c0392b; }
+  .polaroid { position: absolute; top: 520px; left: 50%; width: 640px; transform: translateX(-50%) rotate(4deg); background: #fff;
+              padding: 26px 26px 100px; box-shadow: 0 30px 70px rgba(0,0,0,.35); }
+  .polaroid .ft { width: 100%; height: 700px; background: url(foto-caixa-picanha.jpg) center 60% / cover; }
+  .polaroid p { position: absolute; bottom: 26px; left: 0; right: 0; text-align: center; font-family: "Segoe Print", "Comic Sans MS", cursive;
+                font-size: 40px; color: #333; }
+  .fita { position: absolute; top: -26px; left: 50%; width: 200px; height: 56px; transform: translateX(-50%) rotate(-4deg);
+          background: rgba(242,184,75,.8); }
+  .baixo { position: absolute; left: 50px; right: 50px; bottom: 220px; }
+  .qrbloco { background: #0b5e47; color: #fff; }
+  .qr { width: 220px; height: 220px; }
+</style></head>
+<body>
+  <div class="fundo"></div>
+  <div class="topo">
+    <span class="tag">RIFA BENEFICENTE</span>
+    <h1>Imagina essa caixa<br>no seu <em>Réveillon</em> 🎆</h1>
+  </div>
+  <div class="polaroid"><div class="fita"></div><div class="ft"></div><p>foto real do prêmio ✔</p></div>
+  <div class="baixo">
+    <div class="qrbloco">
+      <div class="qr"><img src="qrcode-preto.svg" alt=""></div>
+      <div class="qrtxt"><b>Só R$ 20 🎟️</b><span>Picanha PUL + 3 caixas de Amstel<br>Sorteio 30/12 · Loteria Federal</span><i>rifabeneficente-gamma.vercel.app</i></div>
+    </div>
+  </div>
+</body></html>
